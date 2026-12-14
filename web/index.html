@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icebox, équipe K1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/chart.umd.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Icebox <span>équipe K1</span></h1>
+    <p id="link" class="link" role="status">Connexion…</p>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="remaining-label">
+      <div class="cube" aria-hidden="true"><div id="cube-ice" class="cube-ice"></div></div>
+      <div>
+        <p id="remaining-label" class="muted">Temps restant estimé</p>
+        <p id="remaining" class="big">–</p>
+        <p id="end" class="muted">Démarrez un essai pour voir la prédiction.</p>
+        <p id="pred0" class="small"></p>
+      </div>
+    </section>
+
+    <section class="tiles" aria-label="Mesures">
+      <div class="tile"><p class="muted">Pièce (S1)</p><p id="t-ext" class="val">–</p></div>
+      <div class="tile"><p class="muted">Intérieur haut (S2)</p><p id="t-top" class="val">–</p></div>
+      <div class="tile"><p class="muted">Intérieur bas (S3)</p><p id="t-bot" class="val">–</p></div>
+      <div class="tile laser">
+        <p class="muted">Laser arbitre</p>
+        <p id="laser" class="val small-val">–</p>
+        <button id="btn-melted" type="button" disabled>Le laser dit : fondu</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Glace restante et températures</h2>
+      <div class="chart-box"><canvas id="chart" aria-label="Courbes de la glace restante et des températures"></canvas></div>
+    </section>
+
+    <div class="cols">
+      <section class="panel">
+        <h2>Essai</h2>
+        <p id="run-info" class="muted">Aucun essai en cours.</p>
+        <div class="buttons">
+          <button id="btn-cal" type="button">Démarrer un étalonnage</button>
+          <button id="btn-test" type="button" class="primary">Démarrer le jour J</button>
+          <button id="btn-stop" type="button" disabled>Arrêter l'essai</button>
+          <a id="csv" class="button" href="#" download hidden>Télécharger les mesures (CSV)</a>
+        </div>
+        <p class="small">Étalonnage : un essai complet pour mesurer K, la vraie isolation de la boîte. Jour J : la prédiction utilise ce K.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Résultats</h2>
+        <dl id="results" class="results">
+          <dt>K utilisé</dt><dd id="r-k">–</dd>
+          <dt>Énergie pour fondre le glaçon</dt><dd id="r-q">–</dd>
+          <dt>Énergie déjà reçue</dt><dd id="r-e">–</dd>
+          <dt>Durée réelle</dt><dd id="r-real">–</dd>
+          <dt>Écart avec la prévision au départ</dt><dd id="r-err">–</dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Réglages</h2>
+      <form id="cfg" class="cfg" autocomplete="off">
+        <fieldset>
+          <legend>Glaçon, mesuré dans le congélateur</legend>
+          <label>Longueur (cm)<input name="ice_L_cm" type="number" step="0.01" min="0"></label>
+          <label>Largeur (cm)<input name="ice_W_cm" type="number" step="0.01" min="0"></label>
+          <label>Hauteur (cm)<input name="ice_H_cm" type="number" step="0.01" min="0"></label>
+          <label>Masse pesée (g)<input name="ice_mass_g" type="number" step="0.1" min="0"></label>
+          <label>Congélateur (°C)<input name="freezer_C" type="number" step="0.1"></label>
+          <p id="mass-info" class="small"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Décalage des capteurs (°C), voir l'onglet Sensor check du Sheet</legend>
+          <label>S1 pièce<input name="off0" type="number" step="0.01"></label>
+          <label>S2 haut<input name="off1" type="number" step="0.01"></label>
+          <label>S3 bas<input name="off2" type="number" step="0.01"></label>
+        </fieldset>
+        <details>
+          <summary>Boîte et isolation</summary>
+          <fieldset>
+            <label>Longueur int. (cm)<input name="box_L_cm" type="number" step="0.1" min="0"></label>
+            <label>Largeur int. (cm)<input name="box_W_cm" type="number" step="0.1" min="0"></label>
+            <label>Hauteur int. (cm)<input name="box_H_cm" type="number" step="0.1" min="0"></label>
+            <label>Paroi MDF (mm)<input name="wall_mm" type="number" step="0.1" min="0"></label>
+            <label>λ MDF (W/m·K)<input name="lambda" type="number" step="0.001" min="0"></label>
+            <label>h intérieur (W/m²·K)<input name="h_in" type="number" step="0.1" min="0"></label>
+            <label>h extérieur (W/m²·K)<input name="h_out" type="number" step="0.1" min="0"></label>
+          </fieldset>
+          <p id="k-info" class="small"></p>
+          <button id="btn-reset-k" type="button">Oublier le K étalonné</button>
+        </details>
+        <p id="cfg-msg" class="small" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

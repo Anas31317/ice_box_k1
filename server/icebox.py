@@ -1,0 +1,273 @@
+"""Icebox K1 : lit l'Arduino (USB), prédit le temps de fonte et sert l'interface web.
+
+Lancement :  python server/icebox.py --port COM3      (Windows)
+             python server/icebox.py --port /dev/ttyACM0
+             python server/icebox.py --demo           (sans Arduino, données simulées)
+Puis ouvrir http://localhost:8000
+"""
+import argparse, csv, json, math, threading, time
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WEB, DATA = ROOT / "web", ROOT / "data"
+CFG_FILE = DATA / "config.json"
+C_ICE, LF, RHO_ICE = 2.1, 334.0, 0.917   # J/g·K, J/g, g/cm³
+
+DEFAULTS = {
+    "ice_L_cm": None, "ice_W_cm": None, "ice_H_cm": None, "ice_mass_g": None, "freezer_C": None,
+    "box_L_cm": 12.6, "box_W_cm": 12.6, "box_H_cm": 14.8, "wall_mm": 8.0, "lambda": 0.13,
+    "h_in": 7.0, "h_out": 8.0, "offsets": [0.0, 0.0, 0.0],
+    "K_cal": None, "cal_dT_mean": None, "cal_Text_mean": None,
+}
+
+
+# ---------- Modèle (mêmes formules que le Google Sheet) ----------
+
+def k_theory(c):
+    """Conductance de la boîte A / (1/h_in + e/λ + 1/h_out), en W/K."""
+    e = c["wall_mm"] / 10
+    dims_in = (c["box_L_cm"], c["box_W_cm"], c["box_H_cm"])
+    dims_out = [d + 2 * e for d in dims_in]
+    area = lambda L, W, H: 2 * (L * W + L * H + W * H)
+    a_m2 = (area(*dims_in) + area(*dims_out)) / 2 / 1e4
+    return a_m2 / (1 / c["h_in"] + c["wall_mm"] / 1000 / c["lambda"] + 1 / c["h_out"])
+
+
+def ice_mass(c):
+    if c["ice_mass_g"]:
+        return c["ice_mass_g"]
+    dims = (c["ice_L_cm"], c["ice_W_cm"], c["ice_H_cm"])
+    return RHO_ICE * math.prod(dims) if all(dims) else None
+
+
+def energy_needed(c):
+    m = ice_mass(c)
+    if m is None or c["freezer_C"] is None:
+        return None
+    return m * (C_ICE * (0 - c["freezer_C"]) + LF)
+
+
+class Run:
+    """Un essai : intègre ∫(T_ext − T_int) dt et calcule le temps restant."""
+
+    def __init__(self, mode, cfg):
+        self.mode, self.cfg = mode, cfg
+        self.t0 = None
+        self.rows = []            # (t_s, T_ext, T_top, T_bot, T_int, dT, I)
+        self.I = 0.0              # ∫ΔT dt en K·s
+        self.melted_s = None
+        self.pred0_s = None       # prévision figée au départ
+        DATA.mkdir(exist_ok=True)
+        self.file = DATA / f"{mode}_{time.strftime('%Y%m%d_%H%M%S')}.csv"
+        with self.file.open("w", newline="") as f:
+            csv.writer(f).writerow(["t_s", "T_ext", "T_int_top", "T_int_bottom", "T_int", "dT", "int_dT_dt"])
+
+    def add(self, clock_s, temps):
+        if self.t0 is None:
+            self.t0 = clock_s
+        t = clock_s - self.t0
+        t_ext, t_top, t_bot = temps
+        t_int = (t_top + t_bot) / 2
+        dt_k = t_ext - t_int
+        if self.rows:
+            prev_t, prev_dT = self.rows[-1][0], self.rows[-1][5]
+            self.I += (prev_dT + dt_k) / 2 * (t - prev_t)   # trapèzes
+        row = (round(t, 1), t_ext, t_top, t_bot, round(t_int, 2), round(dt_k, 2), round(self.I, 1))
+        self.rows.append(row)
+        with self.file.open("a", newline="") as f:
+            csv.writer(f).writerow(row)
+        if self.pred0_s is None and len(self.rows) >= 30:   # après ~1 min de mesures
+            self.pred0_s = self.initial_prediction()
+
+    def dT_now(self):
+        last = self.rows[-30:]   # ~1 min à une mesure / 2 s
+        return sum(r[5] for r in last) / len(last)
+
+    def K(self):
+        return self.cfg["K_cal"] or k_theory(self.cfg)
+
+    def initial_prediction(self):
+        Q, c = energy_needed(self.cfg), self.cfg
+        if Q is None or not self.rows:
+            return None
+        if c["K_cal"] and c["cal_dT_mean"] and c["cal_Text_mean"]:
+            t_ext = sum(r[1] for r in self.rows) / len(self.rows)
+            dT_exp = c["cal_dT_mean"] * t_ext / c["cal_Text_mean"]   # ΔT de l'étalonnage, mis à l'échelle
+        else:
+            dT_exp = self.dT_now()
+        return Q / (self.K() * dT_exp) if dT_exp > 0 else None
+
+    def estimate(self):
+        Q = energy_needed(self.cfg)
+        if Q is None or not self.rows:
+            return {}
+        K, t = self.K(), self.rows[-1][0]
+        received = K * self.I
+        p = K * self.dT_now()
+        remaining = max(0.0, (Q - received) / p) if p > 0 else None
+        unc = 0.05 if self.cfg["K_cal"] else 0.25   # K étalonné : ±5 %, théorique : ±25 %
+        return {
+            "Q_J": round(Q), "K_W_per_K": K, "received_J": round(received), "power_W": round(p, 3),
+            "ice_pct": round(max(0.0, 100 * (1 - received / Q)), 1),
+            "remaining_s": remaining, "confidence_s": remaining * unc if remaining is not None else None,
+            "elapsed_s": t, "prediction0_s": self.pred0_s,
+        }
+
+    def mark_melted(self):
+        """Fin de fonte signalée par le laser arbitre. En étalonnage, calcule K."""
+        if not self.rows:
+            return
+        self.melted_s = self.rows[-1][0]
+        Q = energy_needed(self.cfg)
+        if self.mode == "calibration" and Q and self.I > 0:
+            self.cfg["K_cal"] = Q / self.I
+            self.cfg["cal_dT_mean"] = self.I / self.melted_s
+            self.cfg["cal_Text_mean"] = sum(r[1] for r in self.rows) / len(self.rows)
+
+
+# ---------- État partagé ----------
+
+class State:
+    def __init__(self, source):
+        self.lock = threading.Lock()
+        self.cfg = {**DEFAULTS, **(json.loads(CFG_FILE.read_text()) if CFG_FILE.exists() else {})}
+        self.run, self.latest, self.last_rx, self.source = None, None, None, source
+
+    def save_cfg(self):
+        DATA.mkdir(exist_ok=True)
+        CFG_FILE.write_text(json.dumps(self.cfg, indent=2))
+
+    def on_sample(self, clock_s, raw):
+        with self.lock:
+            temps = [v + o for v, o in zip(raw, self.cfg["offsets"])]
+            self.latest, self.last_rx = temps, time.time()
+            if self.run and self.run.melted_s is None:
+                self.run.add(clock_s, temps)
+
+    def snapshot(self):
+        with self.lock:
+            r = self.run
+            hist = r.rows[:: max(1, len(r.rows) // 300)] if r else []
+            return {
+                "source": self.source,
+                "data_age_s": time.time() - self.last_rx if self.last_rx else None,
+                "latest": self.latest, "cfg": self.cfg,
+                "K_theory": k_theory(self.cfg), "ice_mass_g": ice_mass(self.cfg),
+                "run": None if not r else {
+                    "mode": r.mode, "melted_s": r.melted_s, "file": "/data/" + r.file.name,
+                    "estimate": r.estimate(),
+                    "history": [[row[0], row[1], row[4], row[6]] for row in hist],   # t, T_ext, T_int, ∫ΔT dt
+                },
+            }
+
+
+# ---------- Sources de mesures ----------
+
+def read_serial(state, port):
+    import serial   # pyserial
+    while True:
+        try:
+            with serial.Serial(port, 115200, timeout=5) as ser:
+                for line in ser:
+                    parts = line.decode(errors="ignore").strip().split(",")
+                    if len(parts) == 5 and parts[0] == "T" and "nan" not in parts:
+                        state.on_sample(int(parts[1]) / 1000, [float(p) for p in parts[2:]])
+        except Exception as exc:   # câble débranché : on réessaie
+            print("Arduino :", exc)
+            time.sleep(2)
+
+
+def demo(state, speed=30):
+    """shortcut: simulation grossière pour tester l'interface, pas un modèle physique."""
+    t, t_int = 0.0, 28.0
+    while True:
+        t += 2 * speed
+        melted = state.run and state.run.estimate().get("ice_pct", 100) <= 0
+        target = 30.0 if melted else 15.0
+        t_int += (target - t_int) * (1 - math.exp(-2 * speed / 900))
+        state.on_sample(t, [28.0, t_int + 0.4, t_int - 0.4])
+        time.sleep(2)
+
+
+# ---------- Serveur web ----------
+
+def make_handler(state):
+    class Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=str(WEB), **k)
+
+        def translate_path(self, path):
+            if path.startswith("/data/"):
+                return str(DATA / Path(path).name)   # seulement les fichiers du dossier data
+            return super().translate_path(path)
+
+        def log_message(self, *a):
+            pass
+
+        def send_json(self, obj, code=200):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == "/api/state":
+                return self.send_json(state.snapshot())
+            super().do_GET()
+
+        def do_POST(self):
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
+            except ValueError:
+                return self.send_json({"error": "JSON invalide"}, 400)
+            with state.lock:
+                if self.path == "/api/config":
+                    for key, value in body.items():
+                        if key not in DEFAULTS:
+                            return self.send_json({"error": f"champ inconnu : {key}"}, 400)
+                        if key == "offsets":
+                            if not (isinstance(value, list) and len(value) == 3):
+                                return self.send_json({"error": "offsets : 3 nombres"}, 400)
+                            value = [float(v or 0) for v in value]
+                        elif value not in (None, ""):
+                            value = float(value)
+                        else:
+                            value = None if DEFAULTS[key] is None else DEFAULTS[key]
+                        state.cfg[key] = value
+                    state.save_cfg()
+                elif self.path == "/api/start":
+                    mode = body.get("mode")
+                    if mode not in ("calibration", "test"):
+                        return self.send_json({"error": "mode : calibration ou test"}, 400)
+                    state.run = Run(mode, state.cfg)
+                elif self.path == "/api/melted" and state.run:
+                    state.run.mark_melted()
+                    state.save_cfg()
+                elif self.path == "/api/stop":
+                    state.run = None
+                else:
+                    return self.send_json({"error": "action inconnue"}, 404)
+            self.send_json(state.snapshot())
+    return Handler
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", help="port série de l'Arduino (ex. COM3, /dev/ttyACM0)")
+    ap.add_argument("--demo", action="store_true", help="données simulées, sans Arduino")
+    ap.add_argument("--http", type=int, default=8000)
+    args = ap.parse_args()
+    if not (args.port or args.demo):
+        ap.error("donnez --port ou --demo")
+    state = State("demo" if args.demo else args.port)
+    target = (lambda: demo(state)) if args.demo else (lambda: read_serial(state, args.port))
+    threading.Thread(target=target, daemon=True).start()
+    print(f"Interface : http://localhost:{args.http}")
+    ThreadingHTTPServer(("0.0.0.0", args.http), make_handler(state)).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

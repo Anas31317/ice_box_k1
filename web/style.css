@@ -1,0 +1,73 @@
+:root {
+  --frost: #f3f8fc;      /* fond */
+  --ink: #13283b;        /* texte */
+  --slate: #5a6f82;      /* texte secondaire */
+  --glacier: #3d8fc8;    /* glace */
+  --melt: #a9d1ec;       /* eau de fonte */
+  --amber: #d9822b;      /* pièce */
+  --line: #d7e3ee;
+  --white: #ffffff;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--frost);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.45; }
+main, .top { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+h1, h2, .big, .val { font-family: "Barlow Semi Condensed", sans-serif; font-variant-numeric: tabular-nums; }
+p { margin: 0; }
+.muted { color: var(--slate); }
+.small { font-size: 0.9rem; color: var(--slate); margin-top: 6px; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 1.6rem; font-weight: 700; }
+h1 span { font-weight: 500; color: var(--slate); }
+.link { font-size: 0.9rem; padding: 4px 12px; border-radius: 99px; background: var(--line); }
+.link.ok { background: #dcefe3; color: #1d6b3c; }
+.link.bad { background: #f8dcd6; color: #9b2c17; }
+
+/* Le seul élément expressif : le glaçon qui fond au rythme de l'énergie reçue */
+.hero { display: grid; grid-template-columns: 150px 1fr; gap: 32px; align-items: center; padding: 28px 32px; background: var(--white); border: 1px solid var(--line); border-radius: 18px; }
+.cube { width: 130px; height: 130px; border-radius: 14px; background: linear-gradient(var(--frost), var(--melt)); border: 2px solid var(--melt); position: relative; overflow: hidden; }
+.cube-ice { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: linear-gradient(160deg, #e9f5fd, var(--glacier)); transition: height 1.5s ease; }
+.big { font-size: clamp(3rem, 9vw, 5.5rem); font-weight: 700; line-height: 1; margin: 4px 0 10px; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0; }
+.tile { background: #e8f0f7; border-radius: 12px; padding: 14px 18px; }
+.val { font-size: 2rem; font-weight: 600; margin-top: 2px; }
+.small-val { font-size: 1.3rem; }
+.laser button { margin-top: 8px; width: 100%; }
+
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; }
+h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 600; }
+.chart-box { position: relative; height: 300px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols .panel { margin-bottom: 0; }
+.cols + .panel { margin-top: 16px; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+button, .button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--glacier); background: var(--white); color: var(--glacier); cursor: pointer; text-decoration: none; }
+button.primary { background: var(--glacier); color: var(--white); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, .button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.results { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; }
+.results dt { color: var(--slate); }
+.results dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+.cfg fieldset { border: 0; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cfg legend { font-weight: 600; margin-bottom: 8px; }
+.cfg label { display: flex; flex-direction: column; font-size: 0.9rem; color: var(--slate); gap: 4px; }
+.cfg input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); }
+.cfg .small { grid-column: 1 / -1; }
+details summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; justify-items: start; padding: 22px; }
+  .cube { width: 90px; height: 90px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .cols { grid-template-columns: 1fr; }
+  .cols .panel + .panel { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .cube-ice { transition: none; } }
