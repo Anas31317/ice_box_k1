@@ -164,6 +164,12 @@ class State:
             if self.run and self.run.melted_s is None:
                 self.run.add(clock_s, t_ext, t_int, light)
 
+    def led_code(self):
+        with self.lock:
+            if not self.run:
+                return "O"
+            return "M" if self.run.melted_s is not None else "R"
+
     def snapshot(self):
         with self.lock:
             r = self.run
@@ -189,11 +195,16 @@ def read_serial(state, port):
     while True:
         try:
             with serial.Serial(port, 115200, timeout=5) as ser:
+                led_sent = None
                 for line in ser:
                     parts = line.decode(errors="ignore").strip().split(",")
                     if len(parts) == 5 and parts[0] == "T" and "nan" not in parts[2:4]:
                         light = None if parts[4] == "nan" else float(parts[4])
                         state.on_sample(int(parts[1]) / 1000, [float(parts[2]), float(parts[3])], light)
+                    led = state.led_code()
+                    if led != led_sent:   # LED du boîtier : R essai en cours, M fondu, O pas d'essai
+                        ser.write(led.encode())
+                        led_sent = led
         except Exception as exc:   # câble débranché : on réessaie
             print("Arduino :", exc)
             time.sleep(2)
