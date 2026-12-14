@@ -45,7 +45,7 @@ Vérification du calcul : `python server/test_model.py`
 ## Utilisation
 
 1. **Réglages** : décalage de chaque capteur (comparer S1, S2 et S3 côte à côte dans l'air pendant 15 min, voir l'onglet Sensor check du Sheet).
-2. **À chaque essai**, dans le congélateur : mesurer le glaçon (longueur, largeur, hauteur), le peser, noter la température du congélateur. Les entrer dans Réglages.
+2. **À chaque essai**, dans le congélateur : peser le glaçon (5 × 5 × 5 cm, environ 115 g) et noter la température du congélateur. Les entrer dans Réglages.
 3. **Étalonnage** : « Démarrer un étalonnage » au moment où le couvercle est fermé, puis « Le laser dit : fondu » à la fin. K est calculé et gardé dans `data/config.json`. Faire 2 étalonnages si possible.
 4. **Jour J** : « Démarrer le jour J ». La prévision au départ apparaît après 1 min de mesures, le temps restant est mis à jour toutes les 2 s. À la fin, « Le laser dit : fondu » affiche l'écart avec la prévision.
 

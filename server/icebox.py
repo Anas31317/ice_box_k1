@@ -15,7 +15,7 @@ CFG_FILE = DATA / "config.json"
 C_ICE, LF, RHO_ICE = 2.1, 334.0, 0.917   # J/g·K, J/g, g/cm³
 
 DEFAULTS = {
-    "ice_L_cm": None, "ice_W_cm": None, "ice_H_cm": None, "ice_mass_g": None, "freezer_C": None,
+    "ice_L_cm": 5.0, "ice_W_cm": 5.0, "ice_H_cm": 5.0, "ice_mass_g": None, "freezer_C": None,
     "box_L_cm": 12.6, "box_W_cm": 12.6, "box_H_cm": 14.8, "wall_mm": 8.0, "lambda": 0.13,
     "h_in": 7.0, "h_out": 8.0, "offsets": [0.0, 0.0, 0.0],
     "K_cal": None, "cal_dT_mean": None, "cal_Text_mean": None,
