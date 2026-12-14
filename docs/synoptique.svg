@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15">
+  <rect width="1100" height="700" fill="#ffffff"/>
+  <text x="30" y="40" font-size="24" font-weight="700" fill="#13283b">Icebox K1 : synoptique électrique</text>
+  <text x="30" y="64" fill="#5a6f82">Arduino UNO R4 WiFi relié en USB au PC. Tous les modules sont alimentés en 5 V par l'Arduino.</text>
+
+  <!-- PC et téléphones -->
+  <rect x="30" y="110" width="230" height="120" rx="10" fill="#e8f0f7" stroke="#3d8fc8" stroke-width="2"/>
+  <text x="145" y="140" text-anchor="middle" font-weight="700" fill="#13283b">PC</text>
+  <text x="145" y="165" text-anchor="middle" fill="#13283b">python server/icebox.py</text>
+  <text x="145" y="187" text-anchor="middle" fill="#13283b">calcul + fichiers CSV</text>
+  <text x="145" y="209" text-anchor="middle" fill="#13283b">interface : localhost:8000</text>
+
+  <rect x="30" y="300" width="230" height="80" rx="10" fill="#ffffff" stroke="#5a6f82" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="145" y="330" text-anchor="middle" font-weight="700" fill="#13283b">Téléphones (optionnel)</text>
+  <text x="145" y="354" text-anchor="middle" fill="#5a6f82">http://IP-du-PC:8000</text>
+  <line x1="145" y1="230" x2="145" y2="300" stroke="#5a6f82" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="155" y="270" fill="#5a6f82">partage de connexion</text>
+
+  <!-- Arduino -->
+  <rect x="380" y="110" width="250" height="300" rx="12" fill="#0f7a8a" stroke="#0b5c68" stroke-width="2"/>
+  <text x="505" y="145" text-anchor="middle" font-weight="700" fill="#ffffff" font-size="17">Arduino UNO R4 WiFi</text>
+  <line x1="260" y1="170" x2="380" y2="170" stroke="#13283b" stroke-width="4"/>
+  <text x="320" y="160" text-anchor="middle" fill="#13283b" font-weight="600">USB-C</text>
+  <text x="320" y="190" text-anchor="middle" fill="#5a6f82" font-size="13">données + alim</text>
+  <g fill="#ffffff" font-weight="600">
+    <text x="600" y="200" text-anchor="end">5V</text>
+    <text x="600" y="235" text-anchor="end">GND</text>
+    <text x="600" y="290" text-anchor="end">A0</text>
+    <text x="600" y="330" text-anchor="end">A1</text>
+    <text x="600" y="370" text-anchor="end">A2</text>
+  </g>
+  <g fill="#ffd54a"><circle cx="630" cy="195" r="5"/><circle cx="630" cy="230" r="5"/><circle cx="630" cy="285" r="5"/><circle cx="630" cy="325" r="5"/><circle cx="630" cy="365" r="5"/></g>
+
+  <!-- 5V / GND : vers tous les modules -->
+  <path d="M630 195 H690" fill="none" stroke="#d62828" stroke-width="3"/>
+  <path d="M630 230 H690" fill="none" stroke="#13283b" stroke-width="3"/>
+  <text x="380" y="432" fill="#13283b" font-size="13">5V et GND : vers chaque module (tableau)</text>
+
+  <!-- S1 dehors -->
+  <rect x="760" y="100" width="300" height="70" rx="8" fill="#fff4e8" stroke="#d9822b" stroke-width="2"/>
+  <text x="775" y="125" font-weight="700" fill="#13283b">S1 : KY-013 (thermistance)</text>
+  <text x="775" y="148" fill="#5a6f82">air de la pièce, 5 à 10 cm de la boîte</text>
+
+  <!-- Boîte -->
+  <rect x="740" y="200" width="340" height="470" rx="6" fill="#f3f8fc" stroke="#8a6a3c" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="755" y="225" font-weight="700" fill="#8a6a3c">Boîte MDF 8 mm (int. 126 × 126 × 148 mm)</text>
+
+  <rect x="760" y="240" width="300" height="65" rx="8" fill="#e6f4ee" stroke="#2f8f6b" stroke-width="2"/>
+  <text x="775" y="265" font-weight="700" fill="#13283b">S2 : KY-013 (thermistance)</text>
+  <text x="775" y="288" fill="#5a6f82">air de la boîte, loin de l'eau</text>
+
+  <rect x="760" y="320" width="145" height="80" rx="8" fill="#fdecec" stroke="#d62828" stroke-width="2"/>
+  <text x="772" y="345" font-weight="700" fill="#13283b">Laser KY-008</text>
+  <text x="772" y="367" fill="#5a6f82" font-size="13">toujours allumé,</text>
+  <text x="772" y="385" fill="#5a6f82" font-size="13">vise le glaçon</text>
+  <rect x="915" y="320" width="145" height="80" rx="8" fill="#f1ecfb" stroke="#8a6fd1" stroke-width="2"/>
+  <text x="927" y="345" font-weight="700" fill="#13283b">KY-018</text>
+  <text x="927" y="367" fill="#5a6f82" font-size="13">photorésistance,</text>
+  <text x="927" y="385" fill="#5a6f82" font-size="13">reçoit le reflet</text>
+
+  <line x1="832" y1="400" x2="905" y2="520" stroke="#d62828" stroke-width="2"/>
+  <line x1="905" y1="520" x2="987" y2="400" stroke="#d62828" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="870" y="520" width="70" height="70" rx="6" fill="#cfe8f8" stroke="#3d8fc8" stroke-width="2"/>
+  <text x="905" y="560" text-anchor="middle" fill="#13283b" font-size="13">glaçon</text>
+  <text x="905" y="577" text-anchor="middle" fill="#13283b" font-size="13">5 × 5 × 5</text>
+  <rect x="845" y="590" width="120" height="8" fill="#5a6f82"/>
+  <text x="905" y="618" text-anchor="middle" fill="#5a6f82" font-size="13">grille + bac à eau</text>
+
+  <!-- Signaux -->
+  <path d="M635 285 H720 V135 H760" fill="none" stroke="#d9822b" stroke-width="2.5"/>
+  <path d="M635 325 H730 V272 H760" fill="none" stroke="#2f8f6b" stroke-width="2.5"/>
+  <path d="M635 365 H740 V410 H1075 V360 H1060" fill="none" stroke="#8a6fd1" stroke-width="2.5"/>
+  <text x="652" y="279" fill="#d9822b" font-size="13">S</text>
+  <text x="652" y="319" fill="#2f8f6b" font-size="13">S</text>
+  <text x="652" y="359" fill="#8a6fd1" font-size="13">S</text>
+
+  <!-- Tableau de câblage -->
+  <rect x="30" y="450" width="660" height="225" rx="10" fill="#ffffff" stroke="#d7e3ee" stroke-width="1.5"/>
+  <text x="50" y="470" font-weight="700" fill="#13283b">Câblage de chaque module (broche du module → Arduino)</text>
+  <g fill="#13283b">
+    <text x="50" y="502">S1 KY-013 (pièce)</text><text x="290" y="502">- → GND,  milieu → 5V,  S → A0</text>
+    <text x="50" y="530">S2 KY-013 (boîte)</text><text x="290" y="530">- → GND,  milieu → 5V,  S → A1</text>
+    <text x="50" y="558">KY-018 (lumière)</text><text x="290" y="558">- → GND,  milieu → 5V,  S → A2</text>
+    <text x="50" y="586">Laser KY-008</text><text x="290" y="586">- → GND,  S → 5V,  milieu : rien</text>
+  </g>
+  <text x="50" y="618" fill="#5a6f82" font-size="13">Laser sur 5V, pas sur une broche : trop de courant pour une sortie.</text>
+  <text x="50" y="638" fill="#5a6f82" font-size="13">Fils par un petit trou rebouché, aucun capteur au contact de l'eau.</text>
+  <text x="50" y="658" fill="#5a6f82" font-size="13">Température qui baisse quand on chauffe le capteur : NTC_ON_TOP = false.</text>
+</svg>

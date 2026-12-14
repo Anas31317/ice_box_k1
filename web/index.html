@@ -29,12 +29,12 @@
 
     <section class="tiles" aria-label="Mesures">
       <div class="tile"><p class="muted">Pièce (S1)</p><p id="t-ext" class="val">–</p></div>
-      <div class="tile"><p class="muted">Intérieur haut (S2)</p><p id="t-top" class="val">–</p></div>
-      <div class="tile"><p class="muted">Intérieur bas (S3)</p><p id="t-bot" class="val">–</p></div>
+      <div class="tile"><p class="muted">Intérieur boîte (S2)</p><p id="t-int" class="val">–</p></div>
+      <div class="tile"><p class="muted">Reflet du laser (KY-018)</p><p id="light" class="val">–</p><p id="light-info" class="small"></p></div>
       <div class="tile laser">
         <p class="muted">Laser arbitre</p>
         <p id="laser" class="val small-val">–</p>
-        <button id="btn-melted" type="button" disabled>Le laser dit : fondu</button>
+        <button id="btn-melted" type="button" disabled>Marquer fondu à la main</button>
       </div>
     </section>
 
@@ -83,8 +83,12 @@
         <fieldset>
           <legend>Décalage des capteurs (°C), voir l'onglet Sensor check du Sheet</legend>
           <label>S1 pièce<input name="off0" type="number" step="0.01"></label>
-          <label>S2 haut<input name="off1" type="number" step="0.01"></label>
-          <label>S3 bas<input name="off2" type="number" step="0.01"></label>
+          <label>S2 intérieur<input name="off1" type="number" step="0.01"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Laser arbitre</legend>
+          <label>Changement de reflet qui signifie « fondu » (%)<input name="laser_change_pct" type="number" step="1" min="1"></label>
+          <p class="small">Le reflet de départ est mesuré pendant les 30 premières secondes. Si le reflet change de plus de ce pourcentage pendant 20 s d'affilée, le glaçon est déclaré fondu. Réglez-le pendant l'étalonnage en regardant la courbe du reflet.</p>
         </fieldset>
         <details>
           <summary>Boîte et isolation</summary>

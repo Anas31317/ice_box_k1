@@ -26,6 +26,7 @@ function drawChart(run) {
   const sets = [
     { label: "Glace restante (%)", data: ice, borderColor: "#3d8fc8", yAxisID: "pct", borderWidth: 3 },
     { label: "T intérieure (°C)", data: rows.map((r) => r[2]), borderColor: "#2f8f6b", yAxisID: "deg", borderWidth: 2 },
+    { label: "Reflet du laser (% du départ)", data: rows.map((r) => (run.light_ref && r[4] != null ? (100 * r[4]) / run.light_ref : null)), borderColor: "#8a6fd1", yAxisID: "pct", borderWidth: 1.5 },
     { label: "T pièce (°C)", data: rows.map((r) => r[1]), borderColor: "#d9822b", yAxisID: "deg", borderWidth: 2, borderDash: [5, 4] },
   ];
   if (!window.Chart) return;
@@ -65,8 +66,9 @@ function render(st) {
   else if (age < 10) { link.textContent = `${st.source === "demo" ? "Démo" : "Arduino " + st.source}, mesure il y a ${Math.round(age)} s`; link.className = "link ok"; }
   else { link.textContent = `Plus de mesure depuis ${Math.round(age)} s, vérifiez le câble USB`; link.className = "link bad"; }
 
-  const [tExt, tTop, tBot] = st.latest || [];
-  $("t-ext").textContent = deg(tExt); $("t-top").textContent = deg(tTop); $("t-bot").textContent = deg(tBot);
+  const [tExt, tInt, light] = st.latest || [];
+  $("t-ext").textContent = deg(tExt); $("t-int").textContent = deg(tInt);
+  $("light").textContent = light == null ? "–" : num(light);
 
   const run = st.run, est = run?.estimate || {};
   const running = run && run.melted_s == null;
@@ -95,6 +97,8 @@ function render(st) {
     }
     $("pred0").textContent = est.prediction0_s ? `Prévision au départ : ${duration(est.prediction0_s)} au total.` : "Prévision au départ après 1 min de mesures.";
   }
+  $("light-info").textContent = !run ? "" : run.light_ref == null ? "Mesure du reflet de départ (30 s)…"
+    : `Écart au départ : ${num(run.light_change_pct, 0)} % (seuil ${num(st.cfg.laser_change_pct, 0)} %)`;
   if (run) {
     $("laser").textContent = run.melted_s == null ? "Glace présente" : "Fondu";
     $("run-info").textContent = `${run.mode === "calibration" ? "Étalonnage" : "Jour J"} en cours depuis ${duration(est.elapsed_s ?? 0)}.`;
@@ -135,13 +139,13 @@ async function act(path, body, confirmText) {
 $("btn-cal").onclick = () => act("/api/start", { mode: "calibration" });
 $("btn-test").onclick = () => act("/api/start", { mode: "test" });
 $("btn-stop").onclick = () => act("/api/stop", {}, "Arrêter l'essai ? Les mesures restent dans le fichier CSV.");
-$("btn-melted").onclick = () => act("/api/melted", {}, "Le laser arbitre indique que le glaçon est entièrement fondu ?");
+$("btn-melted").onclick = () => act("/api/melted", {}, "Marquer le glaçon comme entièrement fondu maintenant ?");
 $("btn-reset-k").onclick = () => act("/api/config", { K_cal: null, cal_dT_mean: null, cal_Text_mean: null }, "Revenir au K théorique ?");
 
 $("cfg").addEventListener("change", (e) => {
   const input = e.target;
   if (input.name.startsWith("off")) {
-    const offsets = [0, 1, 2].map((i) => $("cfg").elements[`off${i}`].value || 0);
+    const offsets = [0, 1].map((i) => $("cfg").elements[`off${i}`].value || 0);
     act("/api/config", { offsets });
   } else act("/api/config", { [input.name]: input.value });
 });
