@@ -14,18 +14,20 @@ Mêmes formules que le Google Sheet « Ice Box Challenge - Melting Time Predicti
 
 ## Matériel et câblage
 
-| Capteur | Où | DS18B20 | KY-013 |
+Capteurs de l'équipe : **3 thermistances KY-013** (petite tête noire en forme de goutte).
+
+| Capteur | Où | Broche KY-013 | (si DS18B20) |
 |---|---|---|---|
-| S1 | air de la pièce, à 5 à 10 cm de la boîte | D2 | A0 |
-| S2 | air dans la boîte, en haut | D3 | A1 |
-| S3 | air dans la boîte, en bas, à 3 cm au moins du fond | D4 | A2 |
+| S1 | air de la pièce, à 5 à 10 cm de la boîte | A0 | D2 |
+| S2 | air dans la boîte, en haut | A1 | D3 |
+| S3 | air dans la boîte, en bas, à 3 cm au moins du fond | A2 | D4 |
 
 Chaque module : `-` → GND, broche du milieu → 5V, `S` → la broche du tableau.
 
-- **Vérifier le type de module avant tout** : lire ce qui est écrit sur le petit composant noir.
-  - `DS18B20` : capteur de température numérique. Laisser `USE_DS18B20 true` dans `firmware/icebox/icebox.ino` et installer les bibliothèques « OneWire » et « DallasTemperature » (IDE Arduino, gestionnaire de bibliothèques).
-  - `3144`, `44E` ou `A3144` : c'est un **capteur magnétique** (KY-003 d'origine), il ne mesure pas la température.
-  - Thermistance KY-013 : mettre `USE_DS18B20 false`.
+- Le code est réglé pour les KY-013 (`USE_DS18B20 false` dans `firmware/icebox/icebox.ino`). Avec des DS18B20, mettre `true` et installer les bibliothèques « OneWire » et « DallasTemperature ».
+- **Test au premier branchement** : chauffer chaque capteur avec les doigts. Si la température affichée **baisse**, mettre `NTC_ON_TOP = false` dans le code (broches `-` et `S` inversées sur certains KY-013).
+- Les KY-013 sont précis à environ 1 °C : le réglage du décalage de chaque capteur est indispensable.
+- Les modules marqués `49E`, `44E` ou `3144` (KY-003, KY-035) sont des **capteurs magnétiques**, pas de température.
 - Les capteurs ne doivent **jamais toucher l'eau ni la glace**.
 - Le laser KY-008 est l'arbitre : il n'est pas branché au programme. Quand il indique que le glaçon a fondu, cliquez sur « Le laser dit : fondu ».
 

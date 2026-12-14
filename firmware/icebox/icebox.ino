@@ -6,7 +6,7 @@
 // Choisir le type de module, d'après ce qui est écrit sur le petit composant noir :
 //   "DS18B20"      -> true   (capteur numérique, broches D2, D3, D4)
 //   thermistance   -> false  (KY-013, broches A0, A1, A2)
-#define USE_DS18B20 true
+#define USE_DS18B20 false   // équipe K1 : KY-013
 
 const unsigned long PERIOD_MS = 2000;
 
