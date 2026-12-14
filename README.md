@@ -22,9 +22,8 @@ Synoptique complet : `docs/synoptique.png` (source modifiable : `docs/synoptique
 | S2 KY-013 (thermistance) | température dans la boîte | air de la boîte, loin de l'eau | `-` GND, milieu 5V, `S` A1 |
 | KY-018 (photorésistance) | reçoit le reflet du laser | dans la boîte, vers le glaçon | `-` GND, milieu 5V, `S` A2 |
 | Laser KY-008 | arbitre : vise le glaçon | dans la boîte, de haut en bas | `-` GND, `S` 5V, milieu : rien |
-| LED RGB KY-009 | bleu : glace présente, rouge : fondu | hors de la boîte, visible | `R` D9, `G` D10, `B` D11 (une résistance de 220 Ω sur chaque), `-` GND |
 
-- La LED KY-009 n'a pas de résistance intégrée : mettre 220 Ω sur chaque couleur. Elle est éteinte sans essai, bleue pendant l'essai, rouge quand le laser ne voit plus de glace (c'est le PC qui l'allume).
+- **Voyant** : la matrice LED intégrée de l'Arduino affiche un glaçon pendant l'essai et des vagues quand le laser ne voit plus de glace (aucun câblage). Le KY-005 n'est pas utilisé : c'est une LED infrarouge, invisible à l'œil.
 - Le laser est branché sur 5V, pas sur une broche : il consomme plus qu'une sortie de l'Arduino ne peut fournir. Il reste allumé pendant tout l'essai.
 - **Fin de fonte automatique** : pendant les 30 premières secondes, le programme mesure le reflet du laser sur le glaçon. Quand ce reflet change de plus de 30 % (réglable) pendant 20 s d'affilée, le glaçon est déclaré fondu. La fin est datée au début du changement. Un bouton permet aussi de marquer la fin à la main.
 - Les capteurs ne doivent **jamais toucher l'eau ni la glace**.
@@ -56,7 +55,7 @@ Toutes les mesures sont enregistrées dans `data/` (un fichier CSV par essai), �
 ## Fichiers
 
 ```
-firmware/icebox/icebox.ino   lecture des 2 KY-013 et du KY-018, envoi USB toutes les 2 s, LED d'état
+firmware/icebox/icebox.ino   lecture des 2 KY-013 et du KY-018, envoi USB toutes les 2 s, voyant sur la matrice LED
 docs/                        synoptique électrique
 server/icebox.py             lecture USB, calcul, enregistrement CSV, serveur web
 server/test_model.py         vérification des formules
