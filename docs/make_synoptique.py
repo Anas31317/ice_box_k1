@@ -5,7 +5,7 @@ W, H = 1220, 880
 RED, BLACK = "#d62828", "#1b1b1b"
 ARD_X, ARD_RIGHT = 300, 520
 RAIL_5V, RAIL_GND = 590, 620
-MOD_X, MOD_W = 820, 230
+MOD_X, MOD_W = 820, 262
 
 # Broches de l'Arduino utilisées : nom -> y
 PINS = {"5V": 190, "GND": 230, "A0": 300, "A1": 340, "A2": 380, "D9": 590, "D10": 620, "D11": 650}
@@ -16,13 +16,13 @@ COLOR = {"A0": "#e07b1a", "A1": "#2f8f6b", "A2": "#7b5cc4", "D9": "#e53935", "D1
 # Modules : (titre, sous-titre, y du haut, [(nom de broche, branchée sur)], fond, bord, dans la boîte ?)
 MODULES = [
     ("S1 : KY-013 thermistance", "air de la pièce, hors de la boîte", 100,
-     [("-", "GND"), ("milieu", "5V"), ("S", "A0")], "#fff4e8", "#e07b1a", False),
+     [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A0")], "#fff4e8", "#e07b1a", False),
     ("S2 : KY-013 thermistance", "air de la boîte, loin de l'eau", 225,
-     [("-", "GND"), ("milieu", "5V"), ("S", "A1")], "#e6f4ee", "#2f8f6b", True),
+     [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A1")], "#e6f4ee", "#2f8f6b", True),
     ("KY-018 photorésistance", "récepteur : reflet du laser", 350,
-     [("-", "GND"), ("milieu", "5V"), ("S", "A2")], "#f1ecfb", "#7b5cc4", True),
+     [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A2")], "#f1ecfb", "#7b5cc4", True),
     ("Laser KY-008", "vise le glaçon", 475,
-     [("-", "GND"), ("milieu", None), ("S", "5V")], "#fdecec", RED, True),
+     [("-", "GND"), ("NC", None), ("S", "5V")], "#fdecec", RED, True),
     ("LED RGB KY-016", "bleue : glace, rouge : fondu", 640,
      [("R", "D9"), ("G", "D10"), ("B", "D11"), ("-", "GND")], "#fff8e1", "#c9a227", False),
 ]
@@ -68,23 +68,23 @@ dots = [(ARD_RIGHT, y) for y in PINS.values()] + [(RAIL_5V, PINS["5V"]), (RAIL_G
 
 # Boîte en MDF (autour de S2, KY-018 et du laser)
 add('<rect x="800" y="205" width="405" height="385" rx="8" fill="#f3f8fc" stroke="#8a6a3c" stroke-width="3" stroke-dasharray="10 6"/>')
-add('<text x="1195" y="228" text-anchor="end" font-weight="700" fill="#8a6a3c">Boîte MDF 8 mm</text>')
-add('<line x1="1050" y1="515" x2="1120" y2="545" stroke="#d62828" stroke-width="2"/>')
-add('<line x1="1120" y1="545" x2="1050" y2="395" stroke="#d62828" stroke-width="2" stroke-dasharray="5 4"/>')
-add('<rect x="1095" y="545" width="60" height="30" rx="4" fill="#cfe8f8" stroke="#3d8fc8" stroke-width="2"/>')
-add('<text x="1125" y="565" text-anchor="middle" font-size="12" fill="#13283b">glaçon</text>')
+add('<text x="1195" y="580" text-anchor="end" font-weight="700" fill="#8a6a3c">Boîte MDF 8 mm</text>')
+add('<line x1="1082" y1="520" x2="1120" y2="520" stroke="#d62828" stroke-width="2"/>')
+add('<line x1="1120" y1="520" x2="1082" y2="400" stroke="#d62828" stroke-width="2" stroke-dasharray="5 4"/>')
+add('<rect x="1095" y="520" width="60" height="30" rx="4" fill="#cfe8f8" stroke="#3d8fc8" stroke-width="2"/>')
+add('<text x="1125" y="540" text-anchor="middle" font-size="12" fill="#13283b">glaçon</text>')
 
 for title, sub, top, pins, bg, border, _ in MODULES:
     h = 30 + 24 * len(pins)
     add(f'<rect x="{MOD_X}" y="{top}" width="{MOD_W}" height="{h}" rx="8" fill="{bg}" stroke="{border}" stroke-width="2"/>')
-    add(f'<text x="{MOD_X + 45}" y="{top + 20}" font-weight="700" fill="#13283b">{title}</text>')
-    add(f'<text x="{MOD_X + 45}" y="{top + 38}" font-size="12" fill="#5a6f82">{sub}</text>')
+    add(f'<text x="{MOD_X + 82}" y="{top + 20}" font-weight="700" fill="#13283b">{title}</text>')
+    add(f'<text x="{MOD_X + 82}" y="{top + 38}" font-size="12" fill="#5a6f82">{sub}</text>')
     for i, (pin, to) in enumerate(pins):
         y = top + 22 + 24 * i
         add(f'<text x="{MOD_X + 8}" y="{y + 5}" font-size="12" font-weight="600" fill="#13283b">{pin}</text>')
         dots.append((MOD_X, y))
         if to is None:
-            add(f'<text x="{MOD_X + 60}" y="{y + 5}" font-size="12" fill="#5a6f82">(non branché)</text>')
+            add(f'<text x="{MOD_X + 82}" y="{y + 5}" font-size="12" fill="#5a6f82">non connecté</text>')
         elif to in ("5V", "GND"):
             x_rail = RAIL_5V if to == "5V" else RAIL_GND
             add(f'<line x1="{x_rail}" y1="{y}" x2="{MOD_X}" y2="{y}" stroke="{RED if to == "5V" else BLACK}" stroke-width="2"/>')

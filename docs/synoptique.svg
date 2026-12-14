@@ -70,53 +70,53 @@
 <line x1="520" y1="620" x2="750" y2="620" stroke="#43a047" stroke-width="2.5"/>
 <line x1="520" y1="650" x2="730" y2="650" stroke="#1e88e5" stroke-width="2.5"/>
 <rect x="800" y="205" width="405" height="385" rx="8" fill="#f3f8fc" stroke="#8a6a3c" stroke-width="3" stroke-dasharray="10 6"/>
-<text x="1195" y="228" text-anchor="end" font-weight="700" fill="#8a6a3c">Boîte MDF 8 mm</text>
-<line x1="1050" y1="515" x2="1120" y2="545" stroke="#d62828" stroke-width="2"/>
-<line x1="1120" y1="545" x2="1050" y2="395" stroke="#d62828" stroke-width="2" stroke-dasharray="5 4"/>
-<rect x="1095" y="545" width="60" height="30" rx="4" fill="#cfe8f8" stroke="#3d8fc8" stroke-width="2"/>
-<text x="1125" y="565" text-anchor="middle" font-size="12" fill="#13283b">glaçon</text>
-<rect x="820" y="100" width="230" height="102" rx="8" fill="#fff4e8" stroke="#e07b1a" stroke-width="2"/>
-<text x="865" y="120" font-weight="700" fill="#13283b">S1 : KY-013 thermistance</text>
-<text x="865" y="138" font-size="12" fill="#5a6f82">air de la pièce, hors de la boîte</text>
+<text x="1195" y="580" text-anchor="end" font-weight="700" fill="#8a6a3c">Boîte MDF 8 mm</text>
+<line x1="1082" y1="520" x2="1120" y2="520" stroke="#d62828" stroke-width="2"/>
+<line x1="1120" y1="520" x2="1082" y2="400" stroke="#d62828" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="1095" y="520" width="60" height="30" rx="4" fill="#cfe8f8" stroke="#3d8fc8" stroke-width="2"/>
+<text x="1125" y="540" text-anchor="middle" font-size="12" fill="#13283b">glaçon</text>
+<rect x="820" y="100" width="262" height="102" rx="8" fill="#fff4e8" stroke="#e07b1a" stroke-width="2"/>
+<text x="902" y="120" font-weight="700" fill="#13283b">S1 : KY-013 thermistance</text>
+<text x="902" y="138" font-size="12" fill="#5a6f82">air de la pièce, hors de la boîte</text>
 <text x="828" y="127" font-size="12" font-weight="600" fill="#13283b">-</text>
 <line x1="620" y1="122" x2="820" y2="122" stroke="#1b1b1b" stroke-width="2"/>
-<text x="828" y="151" font-size="12" font-weight="600" fill="#13283b">milieu</text>
+<text x="828" y="151" font-size="12" font-weight="600" fill="#13283b">+ (VCC)</text>
 <line x1="590" y1="146" x2="820" y2="146" stroke="#d62828" stroke-width="2"/>
 <text x="828" y="175" font-size="12" font-weight="600" fill="#13283b">S</text>
 <polyline points="660,300 660,170 820,170" fill="none" stroke="#e07b1a" stroke-width="2.5"/>
 <text x="814" y="165" text-anchor="end" font-size="11" fill="#e07b1a">A0</text>
-<rect x="820" y="225" width="230" height="102" rx="8" fill="#e6f4ee" stroke="#2f8f6b" stroke-width="2"/>
-<text x="865" y="245" font-weight="700" fill="#13283b">S2 : KY-013 thermistance</text>
-<text x="865" y="263" font-size="12" fill="#5a6f82">air de la boîte, loin de l'eau</text>
+<rect x="820" y="225" width="262" height="102" rx="8" fill="#e6f4ee" stroke="#2f8f6b" stroke-width="2"/>
+<text x="902" y="245" font-weight="700" fill="#13283b">S2 : KY-013 thermistance</text>
+<text x="902" y="263" font-size="12" fill="#5a6f82">air de la boîte, loin de l'eau</text>
 <text x="828" y="252" font-size="12" font-weight="600" fill="#13283b">-</text>
 <line x1="620" y1="247" x2="820" y2="247" stroke="#1b1b1b" stroke-width="2"/>
-<text x="828" y="276" font-size="12" font-weight="600" fill="#13283b">milieu</text>
+<text x="828" y="276" font-size="12" font-weight="600" fill="#13283b">+ (VCC)</text>
 <line x1="590" y1="271" x2="820" y2="271" stroke="#d62828" stroke-width="2"/>
 <text x="828" y="300" font-size="12" font-weight="600" fill="#13283b">S</text>
 <polyline points="680,340 680,295 820,295" fill="none" stroke="#2f8f6b" stroke-width="2.5"/>
 <text x="814" y="290" text-anchor="end" font-size="11" fill="#2f8f6b">A1</text>
-<rect x="820" y="350" width="230" height="102" rx="8" fill="#f1ecfb" stroke="#7b5cc4" stroke-width="2"/>
-<text x="865" y="370" font-weight="700" fill="#13283b">KY-018 photorésistance</text>
-<text x="865" y="388" font-size="12" fill="#5a6f82">récepteur : reflet du laser</text>
+<rect x="820" y="350" width="262" height="102" rx="8" fill="#f1ecfb" stroke="#7b5cc4" stroke-width="2"/>
+<text x="902" y="370" font-weight="700" fill="#13283b">KY-018 photorésistance</text>
+<text x="902" y="388" font-size="12" fill="#5a6f82">récepteur : reflet du laser</text>
 <text x="828" y="377" font-size="12" font-weight="600" fill="#13283b">-</text>
 <line x1="620" y1="372" x2="820" y2="372" stroke="#1b1b1b" stroke-width="2"/>
-<text x="828" y="401" font-size="12" font-weight="600" fill="#13283b">milieu</text>
+<text x="828" y="401" font-size="12" font-weight="600" fill="#13283b">+ (VCC)</text>
 <line x1="590" y1="396" x2="820" y2="396" stroke="#d62828" stroke-width="2"/>
 <text x="828" y="425" font-size="12" font-weight="600" fill="#13283b">S</text>
 <polyline points="700,380 700,420 820,420" fill="none" stroke="#7b5cc4" stroke-width="2.5"/>
 <text x="814" y="415" text-anchor="end" font-size="11" fill="#7b5cc4">A2</text>
-<rect x="820" y="475" width="230" height="102" rx="8" fill="#fdecec" stroke="#d62828" stroke-width="2"/>
-<text x="865" y="495" font-weight="700" fill="#13283b">Laser KY-008</text>
-<text x="865" y="513" font-size="12" fill="#5a6f82">vise le glaçon</text>
+<rect x="820" y="475" width="262" height="102" rx="8" fill="#fdecec" stroke="#d62828" stroke-width="2"/>
+<text x="902" y="495" font-weight="700" fill="#13283b">Laser KY-008</text>
+<text x="902" y="513" font-size="12" fill="#5a6f82">vise le glaçon</text>
 <text x="828" y="502" font-size="12" font-weight="600" fill="#13283b">-</text>
 <line x1="620" y1="497" x2="820" y2="497" stroke="#1b1b1b" stroke-width="2"/>
-<text x="828" y="526" font-size="12" font-weight="600" fill="#13283b">milieu</text>
-<text x="880" y="526" font-size="12" fill="#5a6f82">(non branché)</text>
+<text x="828" y="526" font-size="12" font-weight="600" fill="#13283b">NC</text>
+<text x="902" y="526" font-size="12" fill="#5a6f82">non connecté</text>
 <text x="828" y="550" font-size="12" font-weight="600" fill="#13283b">S</text>
 <line x1="590" y1="545" x2="820" y2="545" stroke="#d62828" stroke-width="2"/>
-<rect x="820" y="640" width="230" height="126" rx="8" fill="#fff8e1" stroke="#c9a227" stroke-width="2"/>
-<text x="865" y="660" font-weight="700" fill="#13283b">LED RGB KY-016</text>
-<text x="865" y="678" font-size="12" fill="#5a6f82">bleue : glace, rouge : fondu</text>
+<rect x="820" y="640" width="262" height="126" rx="8" fill="#fff8e1" stroke="#c9a227" stroke-width="2"/>
+<text x="902" y="660" font-weight="700" fill="#13283b">LED RGB KY-016</text>
+<text x="902" y="678" font-size="12" fill="#5a6f82">bleue : glace, rouge : fondu</text>
 <text x="828" y="667" font-size="12" font-weight="600" fill="#13283b">R</text>
 <polyline points="770,590 770,662 820,662" fill="none" stroke="#e53935" stroke-width="2.5"/>
 <text x="814" y="657" text-anchor="end" font-size="11" fill="#e53935">D9</text>

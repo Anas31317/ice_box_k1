@@ -18,10 +18,10 @@ Câblage complet, fil par fil : `docs/synoptique.png` (régénéré par `python 
 
 | Module | Rôle | Où | Broches du module → Arduino |
 |---|---|---|---|
-| S1 KY-013 (thermistance) | température de la pièce | air, 5 à 10 cm de la boîte | `-` GND, milieu 5V, `S` A0 |
-| S2 KY-013 (thermistance) | température dans la boîte | air de la boîte, loin de l'eau | `-` GND, milieu 5V, `S` A1 |
-| KY-018 (photorésistance) | récepteur : reçoit le reflet du laser | dans la boîte, vers le glaçon | `-` GND, milieu 5V, `S` A2 |
-| Laser KY-008 | arbitre : vise le glaçon | dans la boîte, de haut en bas | `-` GND, `S` 5V, milieu : rien |
+| S1 KY-013 (thermistance) | température de la pièce | air, 5 à 10 cm de la boîte | `-` GND, `+` (VCC) 5V, `S` A0 |
+| S2 KY-013 (thermistance) | température dans la boîte | air de la boîte, loin de l'eau | `-` GND, `+` (VCC) 5V, `S` A1 |
+| KY-018 (photorésistance) | récepteur : reçoit le reflet du laser | dans la boîte, vers le glaçon | `-` GND, `+` (VCC) 5V, `S` A2 |
+| Laser KY-008 | arbitre : vise le glaçon | dans la boîte, de haut en bas | `-` GND, `S` 5V, broche centrale non connectée (NC) |
 | LED RGB KY-016 | statut : bleue = glace présente, rouge = fondu | hors de la boîte, visible | `R` D9, `G` D10, `B` D11, `-` GND |
 
 - **Statut** : la LED RGB KY-016 (résistances déjà sur le module) est éteinte sans essai, bleue pendant l'essai et rouge quand le laser ne voit plus de glace. En plus, la matrice LED intégrée de l'Arduino affiche un glaçon pendant l'essai et des vagues une fois fondu.
