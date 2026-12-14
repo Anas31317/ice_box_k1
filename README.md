@@ -22,9 +22,9 @@ Synoptique complet : `docs/synoptique.png` (source modifiable : `docs/synoptique
 | S2 KY-013 (thermistance) | température dans la boîte | air de la boîte, loin de l'eau | `-` GND, milieu 5V, `S` A1 |
 | KY-018 (photorésistance) | récepteur : reçoit le reflet du laser | dans la boîte, vers le glaçon | `-` GND, milieu 5V, `S` A2 |
 | Laser KY-008 | arbitre : vise le glaçon | dans la boîte, de haut en bas | `-` GND, `S` 5V, milieu : rien |
-| LED de statut KY-005 | s'allume quand le glaçon est fondu | hors de la boîte, visible | `S` D8, `-` GND |
+| LED RGB KY-016 | statut : bleue = glace présente, rouge = fondu | hors de la boîte, visible | `R` D9, `G` D10, `B` D11, `-` GND |
 
-- **Statut** : la LED sur D8 s'allume quand le laser ne voit plus de glace. En plus, la matrice LED intégrée de l'Arduino affiche un glaçon pendant l'essai et des vagues une fois fondu. Attention : un vrai KY-005 est une LED infrarouge, invisible à l'œil (visible seulement avec la caméra d'un téléphone). Si c'est le cas, utilisez une LED visible avec une résistance de 220 Ω sur la même broche.
+- **Statut** : la LED RGB KY-016 (résistances déjà sur le module) est éteinte sans essai, bleue pendant l'essai et rouge quand le laser ne voit plus de glace. En plus, la matrice LED intégrée de l'Arduino affiche un glaçon pendant l'essai et des vagues une fois fondu.
 - Le laser est branché sur 5V, pas sur une broche : il consomme plus qu'une sortie de l'Arduino ne peut fournir. Il reste allumé pendant tout l'essai.
 - **Fin de fonte automatique** : pendant les 30 premières secondes, le programme mesure le reflet du laser sur le glaçon. Quand ce reflet change de plus de 30 % (réglable) pendant 20 s d'affilée, le glaçon est déclaré fondu. La fin est datée au début du changement. Un bouton permet aussi de marquer la fin à la main.
 - Les capteurs ne doivent **jamais toucher l'eau ni la glace**.
