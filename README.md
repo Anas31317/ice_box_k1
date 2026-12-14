@@ -14,7 +14,7 @@ Mêmes formules que le Google Sheet « Ice Box Challenge - Melting Time Predicti
 
 ## Matériel et câblage
 
-Synoptique complet : `docs/synoptique.png` (source modifiable : `docs/synoptique.svg`).
+Câblage complet, fil par fil : `docs/synoptique.png` (régénéré par `python docs/make_synoptique.py`, puis `docs/synoptique.svg`).
 
 | Module | Rôle | Où | Broches du module → Arduino |
 |---|---|---|---|
