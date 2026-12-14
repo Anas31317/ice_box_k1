@@ -1,6 +1,6 @@
 # Icebox, équipe K1 (ICAM Kochi)
 
-Prédiction du temps de fonte d'un glaçon dans une boîte en MDF, avec 3 capteurs de température et un Arduino UNO R4 WiFi.
+Prédiction du temps de fonte d'un glaçon dans une boîte en MDF, avec 3 capteurs de température et un Arduino UNO R4 WiFi relié en USB à un PC.
 Objectif du challenge : une erreur de 6 % ou moins.
 
 ## Principe
@@ -14,17 +14,19 @@ Mêmes formules que le Google Sheet « Ice Box Challenge - Melting Time Predicti
 
 ## Matériel et câblage
 
-| Capteur | Module | Où | Broche Arduino |
+| Capteur | Où | DS18B20 | KY-013 |
 |---|---|---|---|
-| S1 | KY-013 (thermistance) | air de la pièce, à 5 à 10 cm de la boîte | A0 |
-| S2 | KY-013 | air dans la boîte, en haut | A1 |
-| S3 | KY-013 | air dans la boîte, en bas, à 3 cm au moins du fond | A2 |
+| S1 | air de la pièce, à 5 à 10 cm de la boîte | D2 | A0 |
+| S2 | air dans la boîte, en haut | D3 | A1 |
+| S3 | air dans la boîte, en bas, à 3 cm au moins du fond | D4 | A2 |
 
-Chaque KY-013 : `-` → GND, broche du milieu → 5V, `S` → la broche analogique.
+Chaque module : `-` → GND, broche du milieu → 5V, `S` → la broche du tableau.
 
+- **Vérifier le type de module avant tout** : lire ce qui est écrit sur le petit composant noir.
+  - `DS18B20` : capteur de température numérique. Laisser `USE_DS18B20 true` dans `firmware/icebox/icebox.ino` et installer les bibliothèques « OneWire » et « DallasTemperature » (IDE Arduino, gestionnaire de bibliothèques).
+  - `3144`, `44E` ou `A3144` : c'est un **capteur magnétique** (KY-003 d'origine), il ne mesure pas la température.
+  - Thermistance KY-013 : mettre `USE_DS18B20 false`.
 - Les capteurs ne doivent **jamais toucher l'eau ni la glace**.
-- Attention : le module **KY-003 est un capteur magnétique (effet Hall)**, pas un capteur de température. Il ne sert pas ici.
-- Sur certains KY-013, les broches `-` et `S` sont inversées. Si la température **baisse** quand vous chauffez le capteur avec les doigts, mettez `NTC_ON_TOP = false` dans `firmware/icebox/icebox.ino`.
 - Le laser KY-008 est l'arbitre : il n'est pas branché au programme. Quand il indique que le glaçon a fondu, cliquez sur « Le laser dit : fondu ».
 
 ## Installation
@@ -36,6 +38,7 @@ Chaque KY-013 : `-` → GND, broche du milieu → 5V, `S` → la broche analogiq
    - Mac / Linux : `python server/icebox.py --port /dev/ttyACM0`
    - Sans Arduino, pour essayer l'interface : `python server/icebox.py --demo`
 4. Ouvrir http://localhost:8000
+5. Pour suivre l'essai sur un téléphone : PC et téléphones sur le même partage de connexion, puis ouvrir `http://<adresse IP du PC>:8000` (commande `ipconfig` sous Windows). Internet n'est pas nécessaire, le graphique est inclus dans le projet.
 
 Vérification du calcul : `python server/test_model.py`
 
@@ -51,7 +54,7 @@ Toutes les mesures sont enregistrées dans `data/` (un fichier CSV par essai), �
 ## Fichiers
 
 ```
-firmware/icebox/icebox.ino   lecture des 3 KY-013, envoi USB toutes les 2 s
+firmware/icebox/icebox.ino   lecture des 3 capteurs (DS18B20 ou KY-013), envoi USB toutes les 2 s
 server/icebox.py             lecture USB, calcul, enregistrement CSV, serveur web
 server/test_model.py         vérification des formules
 web/                         interface (HTML, CSS, JS, Chart.js inclus pour marcher sans internet)
