@@ -4,9 +4,9 @@
 // A0 : KY-013 S1, air de la pièce
 // A1 : KY-013 S2, air dans la boîte (jamais au contact de l'eau ou de la glace)
 // A2 : KY-018 (photorésistance), reçoit le reflet du laser KY-008 sur le glaçon
-// Matrice LED intégrée de l'UNO R4 WiFi : un glaçon pendant l'essai, des vagues quand le laser
-// ne voit plus de glace, éteinte sans essai. Le PC envoie l'état : 'R' (essai), 'M' (fondu), 'O' (rien).
-// (Le KY-005 n'est pas utilisé : c'est une LED infrarouge, invisible à l'œil.)
+// D8 : LED de statut (module KY-005), allumée quand le laser ne voit plus de glace (glaçon fondu)
+// Matrice LED intégrée de l'UNO R4 WiFi : un glaçon pendant l'essai, des vagues une fois fondu.
+// Le PC envoie l'état : 'R' (essai en cours), 'M' (fondu), 'O' (pas d'essai).
 // Le laser est alimenté en permanence sur 5V (pas sur une broche : il consomme trop pour une sortie de l'Arduino).
 // Envoie toutes les 2 s :  T,<millis>,<S1 °C>,<S2 °C>,<lumière 0-16383>   ("nan" si capteur débranché)
 
@@ -15,6 +15,7 @@ const float R_FIXED = 10000.0, R0 = 10000.0, T0 = 298.15, BETA = 3950.0, ADC_MAX
 // quand vous chauffez le capteur avec les doigts, mettez false.
 const bool NTC_ON_TOP = true;
 const unsigned long PERIOD_MS = 2000;
+const int LED_PIN = 8;
 ArduinoLEDMatrix matrix;
 uint8_t frame[8][12];
 
@@ -27,6 +28,7 @@ void showState(char c) {
     }
   }
   matrix.renderBitmap(frame, 8, 12);
+  digitalWrite(LED_PIN, c == 'M' ? HIGH : LOW);
 }
 
 float readRaw(int pin) {
@@ -50,6 +52,7 @@ void printValue(float v, int digits) {
 void setup() {
   Serial.begin(115200);
   analogReadResolution(14);
+  pinMode(LED_PIN, OUTPUT);
   matrix.begin();
   showState('O');
 }
