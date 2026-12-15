@@ -1,82 +1,157 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Icebox · équipe Mateo</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<title>Icebox · Group K1</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
 
+  <!-- En-tête : connexion -->
   <header>
     <div class="title">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M5 6l7 4 7-4M5 18l7-4 7 4M3 12h18"/></svg>
-      Icebox · équipe Mateo
+      Icebox · Group K1
     </div>
     <div class="btns">
-      <span id="status" class="pill">Déconnecté</span>
-      <button id="btnConnect" class="primary">Connecter l'Arduino</button>
-      <button id="btnDemo">Mode démo</button>
+      <span id="status" class="pill">Connecting…</span>
     </div>
   </header>
 
-  <div id="unsupported" class="alert">
-    Ce navigateur ne peut pas lire l'Arduino. Ouvre ce fichier avec <b>Google Chrome</b> ou <b>Microsoft Edge</b>.
-  </div>
+  
+  <!-- Alerte de l'arbitre : apparaît quand le laser touche la photorésistance -->
+  <div id="meltAlert" class="alert melted"></div>
 
-  <!-- Temps restant -->
-  <div class="card hero">
-    <div class="label">Temps restant estimé</div>
-    <div class="big" id="remaining">--</div>
-    <div class="sub" id="endTime">Clique sur « Démarrer l'expérience » quand le glaçon est dans la boîte</div>
-  </div>
 
-  <!-- Mesures -->
-  <div class="grid">
-    <div class="metric"><div class="k">Pièce</div><div class="v" id="vExt">--</div></div>
-    <div class="metric"><div class="k">Intérieur boîte</div><div class="v" id="vInt">--</div></div>
-    <div class="metric"><div class="k">Glace restante</div><div class="v" id="vIce">--</div></div>
-    <div class="metric"><div class="k">Laser arbitre</div><div class="v small" id="vLaser">Pas encore branché</div></div>
-  </div>
+  <!-- Onglets -->
+  <nav class="tabs">
+    <button class="tab active" data-page="pageRun">Experiment</button>
+    <button class="tab" data-page="pageSetup">Settings &amp; data</button>
+  </nav>
 
-  <!-- Courbes -->
-  <div class="card">
-    <div class="chart-title">Glace restante estimée (%) et températures</div>
-    <div class="chart-box"><canvas id="chart"></canvas></div>
-  </div>
+  <!-- ===================== Page 1 : expérience ===================== -->
+  <main id="pageRun" class="page active">
 
-  <div class="row">
-    <!-- Expérience + paramètres -->
-    <div class="card">
-      <h2>Expérience</h2>
-      <div class="btns">
-        <button id="btnStart" class="primary">Démarrer l'expérience</button>
-        <button id="btnEnd">Fonte terminée</button>
-        <button id="btnCsv">Exporter CSV</button>
-        <button id="btnReset">Réinitialiser</button>
-      </div>
-      <div class="params">
-        <label for="pA0">Côté du glaçon (cm)</label><input id="pA0" type="number" step="0.1" value="5">
-        <label for="pM">Masse du glaçon pesée (g, vide = calculée)</label><input id="pM" type="number" step="1" placeholder="115">
-        <label for="pTi">Température initiale du glaçon (°C)</label><input id="pTi" type="number" step="1" value="-18">
-        <label for="pRb">Résistance de la boîte R_boîte (K/W)</label><input id="pRb" type="number" step="0.1" value="3.0">
-        <label for="pH">Coefficient d'échange h_g (W/m²K)</label><input id="pH" type="number" step="0.1" value="12">
-        <label for="pF">Part de surface exposée f</label><input id="pF" type="number" step="0.01" value="0.94">
-      </div>
-      <div class="note">Paramètres du modèle. R_boîte et h_g se recalent avec les essais : clique sur « Fonte terminée » à la fin réelle et compare avec la prévision.</div>
+    <div class="top">
+      <!-- Prévision du modèle -->
+      <section class="card hero">
+        <div class="label">Estimated time remaining (model)</div>
+        <div class="big" id="remaining">--</div>
+        <div class="sub" id="endTime">Click “Start experiment” when the ice cube is in the box</div>
+        <div class="elapsed">Elapsed: <span id="elapsed">--</span></div>
+        <div class="result" id="result" hidden></div>
+        <div class="btns center">
+          <button id="btnStart" class="primary">Start experiment</button>
+          <button id="btnEnd">Melting finished</button>
+          <button id="btnReset">Reset</button>
+          <button id="btnFile">Download experiment file</button>
+        </div>
+      </section>
+
+      <!-- Arbitre : laser + photorésistance -->
+      <section class="card referee" id="refCard">
+        <div class="label">Referee (laser)</div>
+        <div class="ref-state" id="refState">Waiting for Arduino</div>
+        <div class="ref-raw">Sensor value: <span id="refRaw">--</span></div>
+      </section>
     </div>
 
-    <!-- Journal -->
-    <div class="card">
-      <h2>Données reçues de l'Arduino</h2>
-      <div class="log" id="log"></div>
-      <div class="note">Ferme le moniteur série et le traceur de l'IDE Arduino avant de connecter : un seul programme peut utiliser le port COM à la fois.</div>
+    <!-- Glaçon de l'essai en cours : affiché une fois l'essai lancé -->
+    <section class="card icecard" id="iceCard" hidden>
+      <h2>Ice cube of this experiment</h2>
+      <div class="ice-summary" id="iceSummary"></div>
+    </section>
+
+    <!-- Mesures -->
+    <div class="grid">
+      <div class="metric"><div class="k">Room</div><div class="v" id="vExt">--</div></div>
+      <div class="metric"><div class="k">Inside box</div><div class="v" id="vInt">--</div></div>
+      <div class="metric"><div class="k">Difference</div><div class="v" id="vDiff">--</div></div>
+      <div class="metric"><div class="k">Ice remaining (model)</div><div class="v" id="vIce">--</div></div>
     </div>
-  </div>
+
+    <!-- Courbes -->
+    <section class="card">
+      <div class="chart-title">Estimated ice remaining (%) and temperatures
+        <span class="legend"><i style="background:#378ADD"></i>Ice remaining <i style="background:#1D9E75"></i>T inside <i style="background:#D85A30"></i>T room</span></div>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+    </section>
+  </main>
+
+  <!-- ===================== Page 2 : réglages et données ===================== -->
+  <main id="pageSetup" class="page">
+    <div class="row">
+      <section class="card">
+        <h2>Ice holder</h2>
+        <div class="params">
+          <label for="pN">Faces touching the plexiglass corner</label><input id="pN" type="number" step="1" min="0" max="5" value="3">
+        </div>
+        <div class="derived" id="dF">--</div>
+
+        <h2 class="mt">Box (MDF)</h2>
+        <div class="params">
+          <label for="pBL">Inner length (cm)</label><input id="pBL" type="number" step="0.1" value="12.6">
+          <label for="pBW">Inner width (cm)</label><input id="pBW" type="number" step="0.1" value="12.6">
+          <label for="pBH">Inner height (cm)</label><input id="pBH" type="number" step="0.1" value="14.8">
+          <label for="pE">Wall thickness (mm)</label><input id="pE" type="number" step="0.5" value="8">
+          <label for="pLam">Thermal conductivity λ (W/m·K)</label><input id="pLam" type="number" step="0.01" value="0.13">
+          <label for="pHo">Outside air h_out (W/m²K)</label><input id="pHo" type="number" step="0.5" value="8">
+          <label for="pHi">Inside air h_in (W/m²K)</label><input id="pHi" type="number" step="0.5" value="7">
+        </div>
+        <div class="derived" id="dBox">--</div>
+
+        <h2 class="mt">Air to ice</h2>
+        <div class="params">
+          <label for="pH">Heat transfer coefficient h_g (W/m²K)</label><input id="pH" type="number" step="0.1" value="12">
+        </div>
+        <div class="note">Values in W/m²K are estimates. Tune h_g (and h_in, h_out) with the day 1 test: compare the predicted end with the real end given by the referee.</div>
+      </section>
+
+      <section class="card">
+        <h2>Sensor calibration</h2>
+        <div class="note intro">Do it before each test day. Open the box, no ice inside, and wait about 10 minutes so the air inside and outside is the same. Then both sensors should read the same temperature.</div>
+        <div class="btns">
+          <button id="btnCal" class="primary">Calibrate (2 min)</button>
+          <button id="btnCalClear">Clear calibration</button>
+        </div>
+        <div class="derived" id="calStatus">--</div>
+        <div class="derived" id="calLaser">Laser check (empty box should show “Ice melted”): --</div>
+
+        <h2 class="mt">Events</h2>
+        <div class="log" id="log"></div>
+        <div class="note">The ice box records on its own: you can close this page and open http://192.168.4.1 again later, nothing is lost while the board stays powered.</div>
+
+      </section>
+    </div>
+  </main>
 
 </div>
+<!-- Fenêtre ouverte par « Start experiment » : glaçon de cet essai -->
+<dialog id="iceDialog">
+  <h2>New experiment: ice cube</h2>
+  <div class="shape">
+    <label><input type="radio" name="shape" id="shapeBox" value="box" checked> Cube / rectangular block</label>
+    <label><input type="radio" name="shape" id="shapeFrustum" value="frustum"> Fridge ice cube (big rectangle at the bottom, small one on top)</label>
+  </div>
+  <div class="ice-inputs">
+    <label><span id="lblL">Length (cm)</span><input id="pL" type="number" step="0.1" min="0"></label>
+    <label><span id="lblW">Width (cm)</span><input id="pW" type="number" step="0.1" min="0"></label>
+    <label class="frustum-only">Small rectangle length (cm)<input id="pL2" type="number" step="0.1" min="0"></label>
+    <label class="frustum-only">Small rectangle width (cm)<input id="pW2" type="number" step="0.1" min="0"></label>
+    <label>Height (cm)<input id="pHt" type="number" step="0.1" min="0" placeholder="empty = from mass"></label>
+    <label>Weighed mass (g)<input id="pM" type="number" step="0.1" min="0" placeholder="empty = calculated"></label>
+    <label>Initial temperature (°C)<input id="pTi" type="number" step="1"></label>
+  </div>
+  <div class="derived" id="dIce">--</div>
+  <div class="derived" id="dlgCal">--</div>
+  <div class="note">Measure this ice cube just before putting it in the box. Sizes and temperature are required. Height can stay empty if the mass is weighed.</div>
+  <div class="btns right">
+    <button id="dlgCancel" type="button">Cancel</button>
+    <button id="dlgStart" class="primary" type="button" disabled>Start experiment</button>
+  </div>
+</dialog>
 
 <script src="app.js"></script>
 </body>

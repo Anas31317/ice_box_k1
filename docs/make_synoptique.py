@@ -16,11 +16,11 @@ COLOR = {"A0": "#e07b1a", "A1": "#2f8f6b", "A2": "#7b5cc4", "D9": "#e53935"}
 # Modules : (titre, sous-titre, y du haut, [(nom de broche, branchée sur)], fond, bord, dans la boîte ?)
 MODULES = [
     ("S1 : KY-013 thermistance", "air de la pièce, hors de la boîte", 100,
-     [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A0")], "#fff4e8", "#e07b1a", False),
+     [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A2")], "#f1ecfb", "#7b5cc4", False),
     ("S2 : KY-013 thermistance", "air de la boîte, loin de l'eau", 225,
      [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A1")], "#e6f4ee", "#2f8f6b", True),
     ("KY-018 photorésistance", "inscriptions inversées sur ce module", 350,
-     [("-", "A2"), ("+ (VCC)", "5V"), ("S", "GND")], "#f1ecfb", "#7b5cc4", True),
+     [("-", "A0"), ("+ (VCC)", "5V"), ("S", "GND")], "#fff4e8", "#e07b1a", True),
     ("Laser KY-008", "vise le glaçon", 475,
      [("-", "GND"), ("NC", None), ("S", "5V")], "#fdecec", RED, True),
     ("LED + résistance", "allumée : laser reçu", 640,
@@ -36,7 +36,7 @@ add('<text x="30" y="64" fill="#5a6f82">Chaque fil est dessiné. Rouge = 5V, noi
 
 # PC et USB
 add('<rect x="30" y="250" width="190" height="110" rx="10" fill="#e8f0f7" stroke="#3d8fc8" stroke-width="2"/>')
-for i, t in enumerate(["PC", "web/index.html", "Chrome ou Edge", "(Web Serial)"]):
+for i, t in enumerate(["Chargeur USB-C", "Wi-Fi IceBox-K1", "téléphone / PC :", "http://192.168.4.1"]):
     add(f'<text x="125" y="{280 + i * 22}" text-anchor="middle" fill="#13283b"{" font-weight=\"700\"" if i == 0 else ""}>{t}</text>')
 add(f'<line x1="220" y1="305" x2="{ARD_X}" y2="305" stroke="#13283b" stroke-width="5"/>')
 add('<text x="260" y="295" text-anchor="middle" font-weight="600" fill="#13283b">USB-C</text>')
@@ -96,7 +96,7 @@ notes = [
     "Le laser est relié au 5V (pas à une broche) : il consomme trop pour une sortie de l'Arduino.",
     "LED externe : résistance en série entre D9 et la patte + de la LED.",
     "Aucun capteur au contact de l'eau ou de la glace. Fils par un petit trou rebouché.",
-    "KY-018 : sur ce module, la patte - va à A2 et la patte S au GND (inscriptions inversées).",
+    "KY-018 : sur ce module, la patte - va à A0 et la patte S au GND (inscriptions inversées).",
 ]
 for i, t in enumerate(notes):
     add(f'<text x="30" y="{815 + 18 * i}" font-size="13" fill="#5a6f82">{t}</text>')
