@@ -10,7 +10,6 @@ Prédire le temps de fonte d'un glaçon de 5 × 5 × 5 cm dans une boîte en MDF
 | `src/main.cpp` | Programme Arduino : 2 capteurs de température KY-013 (A0 pièce, A1 boîte) + laser KY-008 et photorésistance KY-018 (A2), LED sur D9. Envoie les mesures à l'interface. |
 | `docs/` | Synoptique du câblage. |
 | `platformio.ini` | Projet PlatformIO (UNO R4 WiFi). |
-| `include/`, `lib/`, `test/` | Dossiers standard PlatformIO (vides pour l'instant). |
 
 ## Utiliser l'interface
 
