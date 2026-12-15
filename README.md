@@ -6,13 +6,14 @@ Prédire le temps de fonte d'un glaçon de 5 × 5 × 5 cm dans une boîte en MDF
 
 | Dossier | Rôle |
 |---|---|
-| `web/index.html` | Interface (une seule page) : lit l'Arduino par le port USB (Web Serial), affiche les températures, la glace restante et le temps restant estimé. Mode démo sans Arduino. |
+| `web/index.html`, `style.css`, `app.js` | Interface : lit l'Arduino par le port USB (Web Serial), affiche les températures, la glace restante et le temps restant estimé. Mode démo sans Arduino. |
+| `firmware/capteurs_temp/` | Lecture des 2 capteurs de température KY-013 (S1 pièce sur A1, S2 intérieur sur A2), envoi à l'interface. |
 | `firmware/test_laser_ldr/` | Test du laser KY-008 et de la photorésistance KY-018 : allume une LED quand le laser est reçu. |
 | `docs/` | Synoptique du câblage. |
 
 ## Utiliser l'interface
 
-1. Téléverser le programme des capteurs de température sur l'Arduino UNO R4 WiFi.
+1. Téléverser `firmware/capteurs_temp/capteurs_temp.ino` sur l'Arduino UNO R4 WiFi.
 2. Fermer le moniteur série et le traceur de l'IDE Arduino.
 3. Ouvrir `web/index.html` dans **Chrome** ou **Edge**, cliquer sur « Connecter l'Arduino » et choisir le port COM.
 
