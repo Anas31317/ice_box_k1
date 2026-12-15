@@ -1,26 +1,38 @@
-// Capteurs de temperature : 2 x KY-013 (thermistance NTC 10 kOhm)
-// S1 (piece)            : S -> A0, milieu -> 5V, moins -> GND
-// S2 (interieur boite)  : S -> A1, milieu -> 5V, moins -> GND
-// Envoie toutes les secondes a l'interface (web/index.html) :
-// T_ext:30.12,T_int:29.87,Ecart:0.25
-#include <Arduino.h>
+// ----- Réglages -----
+const int BROCHE_EXT = A0;        // thermistance 1 : T_ext (pièce)
+const int BROCHE_INT = A1;        // thermistance 2 : T_int (boîte)
 
-const int CAPTEUR_EXT = A0;
-const int CAPTEUR_INT = A1;
+// Sens de la formule pour chaque capteur (true = celle qui marche avec tes KY-013)
+const bool INVERSE_EXT = true;
+const bool INVERSE_INT = true;
 
-const float R_FIXE = 10000.0;   // resistance du module (ohm)
-const float R0 = 10000.0;       // thermistance a 25 degC (ohm)
-const float BETA = 3950.0;
-const float T0 = 298.15;        // 25 degC en kelvin
+// Corrections d'étalonnage (°C), à remplir après le test à 0 °C
+const float CORR_EXT = 0.0;
+const float CORR_INT = 0.0;
 
-float lireTemperature(int broche) {
+// Lit une thermistance KY-013 (moyenne de 20 lectures)
+float lireThermistance(int broche, bool inverse, float correction) {
   long somme = 0;
-  for (int i = 0; i < 20; i++) somme += analogRead(broche);   // moyenne pour lisser
-  float val = somme / 20.0;
-  if (val < 5 || val > 1018) return NAN;                      // capteur debranche
-  float r = R_FIXE * (1023.0 / val - 1.0);                    // resistance de la thermistance
-  float tK = 1.0 / (1.0 / T0 + log(r / R0) / BETA);
-  return tK - 273.15;
+  int valides = 0;
+  for (int i = 0; i < 20; i++) {
+    int brut = analogRead(broche);
+    if (brut > 5 && brut < 1018) {    // ignore les faux contacts
+      somme += brut;
+      valides++;
+    }
+    delay(5);
+  }
+  if (valides < 10) return NAN;        // mesure ratée
+
+  float b = (float)somme / valides;
+  float R;
+  if (inverse) R = 10000.0 * b / (1023.0 - b);   // formule pour tes KY-013
+  else         R = 10000.0 * (1023.0 / b - 1.0); // formule d'origine
+
+  // Équation de Steinhart-Hart pour une NTC 10k
+  float lnR = log(R);
+  float T = 1.0 / (0.001129148 + 0.000234125 * lnR + 0.0000000876741 * lnR * lnR * lnR);
+  return T - 273.15 + correction;
 }
 
 void setup() {
@@ -28,10 +40,16 @@ void setup() {
 }
 
 void loop() {
-  float tExt = lireTemperature(CAPTEUR_EXT);
-  float tInt = lireTemperature(CAPTEUR_INT);
-  Serial.print("T_ext:");  Serial.print(tExt);
-  Serial.print(",T_int:"); Serial.print(tInt);
-  Serial.print(",Ecart:"); Serial.println(tExt - tInt);
-  delay(1000);
+  float tExt = lireThermistance(BROCHE_EXT, INVERSE_EXT, CORR_EXT);
+  float tInt = lireThermistance(BROCHE_INT, INVERSE_INT, CORR_INT);
+
+  // Format lu par l'interface web (et par le traceur série)
+  Serial.print("T_ext:");
+  Serial.print(tExt, 2);
+  Serial.print(",T_int:");
+  Serial.print(tInt, 2);
+  Serial.print(",Ecart:");
+  Serial.println(tExt - tInt, 2);
+
+  delay(1000);                         // une mesure par seconde
 }
