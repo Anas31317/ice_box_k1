@@ -10,6 +10,7 @@ Prédire le temps de fonte d'un glaçon de 5 × 5 × 5 cm dans une boîte en MDF
 | `firmware/capteurs_temp/` | Lecture des 2 capteurs de température KY-013 (S1 pièce sur A0, S2 intérieur sur A1), envoi à l'interface. |
 | `firmware/test_laser_ldr/` | Test du laser KY-008 et de la photorésistance KY-018 : allume une LED quand le laser est reçu. |
 | `docs/` | Synoptique du câblage. |
+| `platformio.ini`, `src/` | Pour téléverser avec PlatformIO (les `.cpp` de `src/` incluent les `.ino` de `firmware/`). |
 
 ## Utiliser l'interface
 
@@ -30,3 +31,7 @@ T_ext:30.12,T_int:29.87,Ecart:0.25
 - LED externe avec résistance sur D9
 
 `SEUIL = 25` : en dessous, le laser est reçu (environ 8 en plein faisceau).
+
+## PlatformIO
+
+Ouvrir le dossier `ice_box_k1` dans VS Code. Dans la barre du bas, choisir `env:capteurs_temp` ou `env:test_laser_ldr`, puis Upload. Avec l'IDE Arduino, ouvrir directement le `.ino` voulu dans `firmware/`.
