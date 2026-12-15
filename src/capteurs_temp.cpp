@@ -1,3 +1,57 @@
-// Fichier pour PlatformIO : compile le programme de firmware/capteurs_temp
 #include <Arduino.h>
-#include "../firmware/capteurs_temp/capteurs_temp.ino"
+
+// ----- Réglages -----
+const int BROCHE_EXT = A0;        // thermistance 1 : T_ext (pièce)
+const int BROCHE_INT = A1;        // thermistance 2 : T_int (boîte)
+
+// Sens de la formule pour chaque capteur (true = celle qui marche avec tes KY-013)
+const bool INVERSE_EXT = true;
+const bool INVERSE_INT = true;
+
+// Corrections d'étalonnage (°C), à remplir après le test à 0 °C
+const float CORR_EXT = 0.0;
+const float CORR_INT = 0.0;
+
+// Lit une thermistance KY-013 (moyenne de 20 lectures)
+float lireThermistance(int broche, bool inverse, float correction) {
+  long somme = 0;
+  int valides = 0;
+  for (int i = 0; i < 20; i++) {
+    int brut = analogRead(broche);
+    if (brut > 5 && brut < 1018) {    // ignore les faux contacts
+      somme += brut;
+      valides++;
+    }
+    delay(5);
+  }
+  if (valides < 10) return NAN;        // mesure ratée
+
+  float b = (float)somme / valides;
+  float R;
+  if (inverse) R = 10000.0 * b / (1023.0 - b);   // formule pour tes KY-013
+  else         R = 10000.0 * (1023.0 / b - 1.0); // formule d'origine
+
+  // Équation de Steinhart-Hart pour une NTC 10k
+  float lnR = log(R);
+  float T = 1.0 / (0.001129148 + 0.000234125 * lnR + 0.0000000876741 * lnR * lnR * lnR);
+  return T - 273.15 + correction;
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float tExt = lireThermistance(BROCHE_EXT, INVERSE_EXT, CORR_EXT);
+  float tInt = lireThermistance(BROCHE_INT, INVERSE_INT, CORR_INT);
+
+  // Format lu par l'interface web (et par le traceur série)
+  Serial.print("T_ext:");
+  Serial.print(tExt, 2);
+  Serial.print(",T_int:");
+  Serial.print(tInt, 2);
+  Serial.print(",Ecart:");
+  Serial.println(tExt - tInt, 2);
+
+  delay(1000);                         // une mesure par seconde
+}
