@@ -8,10 +8,10 @@ RAIL_5V, RAIL_GND = 590, 620
 MOD_X, MOD_W = 820, 262
 
 # Broches de l'Arduino utilisées : nom -> y
-PINS = {"5V": 190, "GND": 230, "A0": 300, "A1": 340, "A2": 380, "D9": 590, "D10": 620, "D11": 650}
+PINS = {"5V": 190, "GND": 230, "A0": 300, "A1": 340, "A2": 380, "D9": 590}
 # Couloir vertical de chaque signal, entre les rails et les modules
-LANE = {"A0": 660, "A1": 680, "A2": 700, "D9": 770, "D10": 750, "D11": 730}
-COLOR = {"A0": "#e07b1a", "A1": "#2f8f6b", "A2": "#7b5cc4", "D9": "#e53935", "D10": "#43a047", "D11": "#1e88e5"}
+LANE = {"A0": 660, "A1": 680, "A2": 700, "D9": 740}
+COLOR = {"A0": "#e07b1a", "A1": "#2f8f6b", "A2": "#7b5cc4", "D9": "#e53935"}
 
 # Modules : (titre, sous-titre, y du haut, [(nom de broche, branchée sur)], fond, bord, dans la boîte ?)
 MODULES = [
@@ -19,12 +19,12 @@ MODULES = [
      [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A0")], "#fff4e8", "#e07b1a", False),
     ("S2 : KY-013 thermistance", "air de la boîte, loin de l'eau", 225,
      [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A1")], "#e6f4ee", "#2f8f6b", True),
-    ("KY-018 photorésistance", "récepteur : reflet du laser", 350,
-     [("-", "GND"), ("+ (VCC)", "5V"), ("S", "A2")], "#f1ecfb", "#7b5cc4", True),
+    ("KY-018 photorésistance", "inscriptions inversées sur ce module", 350,
+     [("-", "A2"), ("+ (VCC)", "5V"), ("S", "GND")], "#f1ecfb", "#7b5cc4", True),
     ("Laser KY-008", "vise le glaçon", 475,
      [("-", "GND"), ("NC", None), ("S", "5V")], "#fdecec", RED, True),
-    ("LED RGB KY-016", "bleue : glace, rouge : fondu", 640,
-     [("R", "D9"), ("G", "D10"), ("B", "D11"), ("-", "GND")], "#fff8e1", "#c9a227", False),
+    ("LED + résistance", "allumée : laser reçu", 640,
+     [("+", "D9"), ("-", "GND")], "#fff8e1", "#c9a227", False),
 ]
 
 out = []
@@ -36,7 +36,7 @@ add('<text x="30" y="64" fill="#5a6f82">Chaque fil est dessiné. Rouge = 5V, noi
 
 # PC et USB
 add('<rect x="30" y="250" width="190" height="110" rx="10" fill="#e8f0f7" stroke="#3d8fc8" stroke-width="2"/>')
-for i, t in enumerate(["PC", "python server/icebox.py", "interface :", "localhost:8000"]):
+for i, t in enumerate(["PC", "web/index.html", "Chrome ou Edge", "(Web Serial)"]):
     add(f'<text x="125" y="{280 + i * 22}" text-anchor="middle" fill="#13283b"{" font-weight=\"700\"" if i == 0 else ""}>{t}</text>')
 add(f'<line x1="220" y1="305" x2="{ARD_X}" y2="305" stroke="#13283b" stroke-width="5"/>')
 add('<text x="260" y="295" text-anchor="middle" font-weight="600" fill="#13283b">USB-C</text>')
@@ -44,11 +44,6 @@ add('<text x="260" y="295" text-anchor="middle" font-weight="600" fill="#13283b"
 # Arduino
 add(f'<rect x="{ARD_X}" y="120" width="{ARD_RIGHT - ARD_X}" height="580" rx="12" fill="#0f7a8a" stroke="#0b5c68" stroke-width="2"/>')
 add(f'<text x="{(ARD_X + ARD_RIGHT) / 2}" y="155" text-anchor="middle" font-weight="700" fill="#ffffff" font-size="17">Arduino UNO R4 WiFi</text>')
-add(f'<rect x="345" y="440" width="96" height="62" rx="4" fill="#0b5c68"/>')
-for r in range(6):
-    for k in range(6):
-        add(f'<rect x="{357 + 12 * k}" y="{447 + 9 * r}" width="8" height="6" fill="#ffd54a"/>')
-add('<text x="393" y="525" text-anchor="middle" fill="#ffffff" font-size="12">matrice LED intégrée</text>')
 for name, y in PINS.items():
     add(f'<text x="{ARD_RIGHT - 14}" y="{y + 5}" text-anchor="end" fill="#ffffff" font-weight="600">{name}</text>')
 
@@ -99,9 +94,9 @@ for x, y in dots:
 
 notes = [
     "Le laser est relié au 5V (pas à une broche) : il consomme trop pour une sortie de l'Arduino.",
-    "Les résistances de la LED KY-016 sont déjà sur le module.",
+    "LED externe : résistance en série entre D9 et la patte + de la LED.",
     "Aucun capteur au contact de l'eau ou de la glace. Fils par un petit trou rebouché.",
-    "KY-013 : si la température baisse quand on le chauffe, NTC_ON_TOP = false dans le code.",
+    "KY-018 : sur ce module, la patte - va à A2 et la patte S au GND (inscriptions inversées).",
 ]
 for i, t in enumerate(notes):
     add(f'<text x="30" y="{815 + 18 * i}" font-size="13" fill="#5a6f82">{t}</text>')

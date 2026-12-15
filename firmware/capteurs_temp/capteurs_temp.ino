@@ -1,12 +1,12 @@
 // Capteurs de temperature : 2 x KY-013 (thermistance NTC 10 kOhm)
-// S1 (piece)            : S -> A1, milieu -> 5V, moins -> GND
-// S2 (interieur boite)  : S -> A2, milieu -> 5V, moins -> GND
+// S1 (piece)            : S -> A0, milieu -> 5V, moins -> GND
+// S2 (interieur boite)  : S -> A1, milieu -> 5V, moins -> GND
 // Envoie toutes les secondes a l'interface (web/index.html) :
 // T_ext:30.12,T_int:29.87,Ecart:0.25
 #include <Arduino.h>
 
-const int CAPTEUR_EXT = A1;
-const int CAPTEUR_INT = A2;
+const int CAPTEUR_EXT = A0;
+const int CAPTEUR_INT = A1;
 
 const float R_FIXE = 10000.0;   // resistance du module (ohm)
 const float R0 = 10000.0;       // thermistance a 25 degC (ohm)
