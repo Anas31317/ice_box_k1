@@ -23,6 +23,11 @@
   
   <!-- Alerte de l'arbitre : apparaît quand le laser touche la photorésistance -->
   <div id="meltAlert" class="alert melted"></div>
+  <!-- Proposition de fin : le laser passe, l'utilisateur confirme ou continue -->
+  <div id="candAlert" class="alert cand">
+    <div id="candText"></div>
+    <div class="btns"><button id="btnCandYes" class="primary">Yes, melted</button><button id="btnCandNo">No, keep measuring</button></div>
+  </div>
 
 
   <!-- Onglets -->
@@ -41,6 +46,7 @@
         <div class="big" id="remaining">--</div>
         <div class="sub" id="endTime">Click “Start experiment” when the ice cube is in the box</div>
         <div class="elapsed">Elapsed: <span id="elapsed">--</span></div>
+        <div class="sub" id="sendInfo"></div>
         <div class="result" id="result" hidden></div>
         <div class="btns center">
           <button id="btnStart" class="primary">Start experiment</button>
@@ -58,10 +64,24 @@
       </section>
     </div>
 
+    <!-- Étalonnage des capteurs : fait par la carte, la page peut être fermée -->
+    <section class="card calcard" id="calCard">
+      <h2>Sensor calibration</h2>
+      <div class="note intro">Open the box with no ice inside and wait at least 20 minutes so the air inside and outside is the same. Then press Calibrate: the board averages both sensors for 3 minutes and corrects them to read the same.</div>
+      <div class="btns">
+        <button id="btnCal" class="primary">Calibrate (3 min)</button>
+        <button id="btnCalClear">Clear calibration</button>
+      </div>
+      <div class="calbar" id="calBarBox" hidden><i id="calBar"></i></div>
+      <div class="derived" id="calStatus">--</div>
+      <div class="derived" id="calLaser">Laser check (empty box should show “Ice melted”): --</div>
+    </section>
+
     <!-- Glaçon de l'essai en cours : affiché une fois l'essai lancé -->
     <section class="card icecard" id="iceCard" hidden>
       <h2>Ice cube of this experiment</h2>
       <div class="ice-summary" id="iceSummary"></div>
+      <div class="note" id="journalInfo"></div>
     </section>
 
     <!-- Mesures -->
@@ -104,23 +124,28 @@
 
         <h2 class="mt">Air to ice</h2>
         <div class="params">
-          <label for="pH">Heat transfer coefficient h_g (W/m²K)</label><input id="pH" type="number" step="0.1" value="12">
+          <label for="pH">Heat transfer coefficient h_g (W/m²K)</label><input id="pH" type="number" step="0.1" value="39">
         </div>
-        <div class="note">Values in W/m²K are estimates. Tune h_g (and h_in, h_out) with the day 1 test: compare the predicted end with the real end given by the referee.</div>
+        <div class="params">
+          <label for="pK">Box leak factor (heat entering more than the walls alone)</label><input id="pK" type="number" step="0.05" min="0.1" value="1.64">
+        </div>
+        <div class="note">Values fitted on the tests of 16 Dec (85 g cube, real melting 271, 278 and 268 min). They set the prediction at the start (about 4 h 33) and the ice % shown. The displayed remaining time follows that start prediction minus the elapsed time (never below 5 min until the laser confirms), because the live heat balance varied by about 15 % between runs.</div>
+        <div class="params">
+          <label for="pLive">Live heat-balance correction (experimental)</label><input id="pLive" type="checkbox">
+        </div>
       </section>
 
       <section class="card">
-        <h2>Sensor calibration</h2>
-        <div class="note intro">Do it before each test day. Open the box, no ice inside, and wait about 10 minutes so the air inside and outside is the same. Then both sensors should read the same temperature.</div>
-        <div class="btns">
-          <button id="btnCal" class="primary">Calibrate (2 min)</button>
-          <button id="btnCalClear">Clear calibration</button>
-        </div>
-        <div class="derived" id="calStatus">--</div>
-        <div class="derived" id="calLaser">Laser check (empty box should show “Ice melted”): --</div>
-
-        <h2 class="mt">Events</h2>
+        <h2>Events</h2>
         <div class="log" id="log"></div>
+        <h2 class="mt">Backup</h2>
+        <div class="note intro">While an experiment runs and this page is open, a copy is kept on this device. If the board is unplugged or reset, download the file from here. Never unplug the board before you have a file with measurement lines.</div>
+        <div class="btns">
+          <button id="btnBackup">Download backup file</button>
+          <a class="link" href="/api/log?from=0" target="_blank">Raw journal of the board (text)</a>
+        </div>
+        <div class="derived" id="backupInfo">--</div>
+
         <div class="note">The ice box records on its own: you can close this page and open http://192.168.4.1 again later, nothing is lost while the board stays powered.</div>
 
       </section>
@@ -146,6 +171,7 @@
   </div>
   <div class="derived" id="dIce">--</div>
   <div class="derived" id="dlgCal">--</div>
+  <label class="sendopt"><input type="checkbox" id="pSend"> Send the estimate to the ICAM server every minute (tick only for the official run)</label>
   <div class="note">Measure this ice cube just before putting it in the box. Sizes and temperature are required. Height can stay empty if the mass is weighed.</div>
   <div class="btns right">
     <button id="dlgCancel" type="button">Cancel</button>
